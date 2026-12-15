@@ -9,6 +9,9 @@
 #   SSH_USERNAME   utilisateur SSH
 #   SSH_PASSWORD   mot de passe SSH (authentification par mot de passe)
 #   SSH_PORT       port SSH (optionnel, 22 par défaut)
+#   DATABASE_URL   URL MySQL de production, pour lancer les migrations
+#                  depuis le runner avant le déploiement (la base doit
+#                  être joignable depuis GitHub Actions)
 #   APP_ENV_FILE   contenu complet du .env de production
 #                  (le nettoyage supprime tout sauf les .pem, le .env
 #                  est donc réécrit depuis ce secret à chaque déploiement)
@@ -74,6 +77,16 @@ jobs:
           JWT_PUBLIC_KEY_PEM: jwt-public.pem
           OAUTH_AUTH_CODE_TTL_SECONDS: "600"
         run: npm run build
+
+      - name: Lancer les migrations (bloque le déploiement si elles échouent)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Secret DATABASE_URL manquant : impossible de lancer les migrations, déploiement bloqué."
+            exit 1
+          fi
+          npm run db:migrate
 
       - name: Préparer le .env de production depuis le secret
         env:
