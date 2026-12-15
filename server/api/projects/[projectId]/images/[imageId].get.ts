@@ -20,7 +20,11 @@ export default defineEventHandler(async (event) => {
   if (!image) {
     throw createError({ statusCode: 404, message: "Image non trouvée" });
   }
+  const bytes = Buffer.isBuffer(image.bytes)
+    ? image.bytes
+    : Buffer.from(image.bytes as unknown as string, 'binary');
   setHeader(event, "Content-Type", image.mimeType);
+  setHeader(event, "Content-Length", bytes.length);
   setHeader(event, "Cache-Control", "public, max-age=86400");
-  return image.bytes;
+  return bytes;
 });
