@@ -9,16 +9,35 @@
 #   SSH_USERNAME   utilisateur SSH
 #   SSH_PASSWORD   mot de passe SSH (authentification par mot de passe)
 #   SSH_PORT       port SSH (optionnel, 22 par défaut)
-#   DATABASE_URL   URL MySQL de production, pour lancer les migrations
-#                  depuis le runner avant le déploiement (la base doit
-#                  être joignable depuis GitHub Actions)
-#   APP_ENV_FILE   contenu complet du .env de production
-#                  (le nettoyage supprime tout sauf les .pem, le .env
-#                  est donc réécrit depuis ce secret à chaque déploiement)
+#   ALWAYSDATA_API_TOKEN  token API Alwaysdata (menu Profil de l'admin)
+#   ALWAYSDATA_ACCOUNT    nom du compte Alwaysdata (ex. nicolas-choquet)
+#   ALWAYSDATA_SITE_ID    identifiant numérique du site à redémarrer
+#   + chaque variable d'environnement de l'application, en secret
+#     individuel (le .env du serveur est régénéré depuis ces secrets
+#     à chaque déploiement, le nettoyage supprimant l'ancien) :
+#     APP_ORIGIN
+#     DATABASE_URL
+#     APK_STORAGE_ROOT
+#     APK_MAX_BYTES
+#     JWT_ISSUER
+#     JWT_AUDIENCE
+#     JWT_ACCESS_TTL_SECONDS
+#     JWT_REFRESH_TTL_SECONDS
+#     JWT_PRIVATE_KEY_PEM
+#     JWT_PUBLIC_KEY_PEM
+#     OAUTH_AUTH_CODE_TTL_SECONDS
+#     SMTP_HOST
+#     SMTP_PORT
+#     SMTP_SECURE
+#     SMTP_USER
+#     SMTP_PASSWORD
+#     SMTP_FROM_NAME
+#     SMTP_FROM_EMAIL
+#     RATE_LIMIT_WINDOW_SECONDS
+#     RATE_LIMIT_MAX
 # Variables GitHub optionnelles :
 #   DEPLOY_PATH      dossier du site sur le serveur
 #                    (défaut : /home/nicolas-choquet/www/apk-store)
-#   RESTART_COMMAND  commande de redémarrage de l'app Node, si besoin
 #
 # Aucun fingerprint : la vérification de la clé d'hôte est volontairement
 # désactivée (champ fingerprint absent = vérification ignorée chez appleboy).
@@ -88,15 +107,44 @@ jobs:
           fi
           npm run db:migrate
 
-      - name: Préparer le .env de production depuis le secret
+      - name: Générer le .env depuis les secrets GitHub Actions
         env:
-          APP_ENV_FILE: ${{ secrets.APP_ENV_FILE }}
+          APP_ORIGIN: ${{ secrets.APP_ORIGIN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          APK_STORAGE_ROOT: ${{ secrets.APK_STORAGE_ROOT }}
+          APK_MAX_BYTES: ${{ secrets.APK_MAX_BYTES }}
+          JWT_ISSUER: ${{ secrets.JWT_ISSUER }}
+          JWT_AUDIENCE: ${{ secrets.JWT_AUDIENCE }}
+          JWT_ACCESS_TTL_SECONDS: ${{ secrets.JWT_ACCESS_TTL_SECONDS }}
+          JWT_REFRESH_TTL_SECONDS: ${{ secrets.JWT_REFRESH_TTL_SECONDS }}
+          JWT_PRIVATE_KEY_PEM: ${{ secrets.JWT_PRIVATE_KEY_PEM }}
+          JWT_PUBLIC_KEY_PEM: ${{ secrets.JWT_PUBLIC_KEY_PEM }}
+          OAUTH_AUTH_CODE_TTL_SECONDS: ${{ secrets.OAUTH_AUTH_CODE_TTL_SECONDS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM_NAME: ${{ secrets.SMTP_FROM_NAME }}
+          SMTP_FROM_EMAIL: ${{ secrets.SMTP_FROM_EMAIL }}
+          RATE_LIMIT_WINDOW_SECONDS: ${{ secrets.RATE_LIMIT_WINDOW_SECONDS }}
+          RATE_LIMIT_MAX: ${{ secrets.RATE_LIMIT_MAX }}
         run: |
-          if [ -z "$APP_ENV_FILE" ]; then
-            echo "::error::Secret APP_ENV_FILE manquant : le nettoyage supprime le .env du serveur, il doit être réécrit depuis ce secret."
-            exit 1
-          fi
-          printf '%s\n' "$APP_ENV_FILE" > .env
+          # Variables obligatoires : le déploiement échoue si un secret manque.
+          for var in APP_ORIGIN DATABASE_URL APK_STORAGE_ROOT APK_MAX_BYTES JWT_ISSUER JWT_AUDIENCE JWT_ACCESS_TTL_SECONDS JWT_REFRESH_TTL_SECONDS JWT_PRIVATE_KEY_PEM JWT_PUBLIC_KEY_PEM OAUTH_AUTH_CODE_TTL_SECONDS; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Secret $var manquant dans GitHub Actions."
+              exit 1
+            fi
+          done
+          # Écrit chaque variable définie (les optionnelles vides sont omises).
+          : > .env
+          for var in APP_ORIGIN DATABASE_URL APK_STORAGE_ROOT APK_MAX_BYTES JWT_ISSUER JWT_AUDIENCE JWT_ACCESS_TTL_SECONDS JWT_REFRESH_TTL_SECONDS JWT_PRIVATE_KEY_PEM JWT_PUBLIC_KEY_PEM OAUTH_AUTH_CODE_TTL_SECONDS SMTP_HOST SMTP_PORT SMTP_SECURE SMTP_USER SMTP_PASSWORD SMTP_FROM_NAME SMTP_FROM_EMAIL RATE_LIMIT_WINDOW_SECONDS RATE_LIMIT_MAX; do
+            if [ -n "${!var}" ]; then
+              printf '%s=%s\n' "$var" "${!var}" >> .env
+            fi
+          done
+          echo ".env généré : $(wc -l < .env) variables."
 
       - name: Nettoyer le serveur (tout supprimer sauf les clés .pem)
         uses: appleboy/ssh-action@v1
@@ -143,7 +191,7 @@ jobs:
           source: ".output,package.json,.env"
           target: ${{ env.DEPLOY_PATH }}
 
-      - name: Vérifier les clés .pem et redémarrer si demandé
+      - name: Vérifier les clés .pem
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -151,7 +199,7 @@ jobs:
           password: ${{ secrets.SSH_PASSWORD }}
           port: ${{ secrets.SSH_PORT || 22 }}
           # pas de fingerprint : vérification de la clé d'hôte désactivée
-          envs: DEPLOY_PATH,RESTART_COMMAND
+          envs: DEPLOY_PATH
           script: |
             set -eu
             cd "$DEPLOY_PATH"
@@ -160,10 +208,20 @@ jobs:
             rm -f /tmp/apk-store-pem-hashes.txt
             test -f .output/server/index.mjs
             test -f .env
-            if [ -n "${RESTART_COMMAND:-}" ]; then
-              eval "$RESTART_COMMAND"
-            else
-              echo "Pas de RESTART_COMMAND définie : pensez à redémarrer l'app Node si nécessaire."
-            fi
+
+      - name: Redémarrer le site via l'API REST Alwaysdata
         env:
-          RESTART_COMMAND: ${{ vars.RESTART_COMMAND }}
+          ALWAYSDATA_API_TOKEN: ${{ secrets.ALWAYSDATA_API_TOKEN }}
+          ALWAYSDATA_ACCOUNT: ${{ secrets.ALWAYSDATA_ACCOUNT }}
+          ALWAYSDATA_SITE_ID: ${{ secrets.ALWAYSDATA_SITE_ID }}
+        run: |
+          for var in ALWAYSDATA_API_TOKEN ALWAYSDATA_ACCOUNT ALWAYSDATA_SITE_ID; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Secret $var manquant dans GitHub Actions."
+              exit 1
+            fi
+          done
+          curl --fail --silent --show-error -X POST \
+            --basic --user "$ALWAYSDATA_API_TOKEN account=$ALWAYSDATA_ACCOUNT:" \
+            "https://api.alwaysdata.com/v1/site/$ALWAYSDATA_SITE_ID/restart/"
+          echo "Site redémarré via l'API Alwaysdata."
