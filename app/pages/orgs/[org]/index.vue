@@ -253,10 +253,13 @@ async function deleteProject(project: OrgProject) {
   align-items:center;
   border-bottom:1px solid var(--border-color);
   display:flex;
+  flex-wrap:wrap;
+  gap:16px;
   justify-content:space-between;
   margin-bottom:48px;
   padding-bottom:32px;
 }
+.headerMain { flex:1 1 260px; min-width:0; }
 .title {
   color:var(--text-color);
   font-size:36px;
