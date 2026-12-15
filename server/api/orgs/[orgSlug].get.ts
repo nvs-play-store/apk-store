@@ -5,7 +5,9 @@ import { getDb } from '../../db/index';
 import { organisations, users, organisationMembers, projects } from '../../db/schema';
 
 export default defineEventHandler(async (event) => {
-  const orgSlug = getRouterParam(event, "orgSlug");
+  // [orgId] et [orgSlug] coexistent au même niveau : le routeur peut
+  // exposer le paramètre sous l'autre nom.
+  const orgSlug = getRouterParam(event, "orgSlug") ?? getRouterParam(event, "orgId");
   if (!orgSlug) {
     throw createError({ statusCode: 400, statusMessage: "Missing orgSlug" });
   }
