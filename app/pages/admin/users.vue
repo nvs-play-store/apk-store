@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useAdminAuth } from '~/composables/admin/useAdminAuth'
+import { useUsers } from '~/composables/admin/useUsers'
 const searchQuery = ref('')
 const { user: currentUser } = useAdminAuth()
 const { users, loading, error, fetchUsers } = useUsers()

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useApps } from '~/composables/admin/useApps'
 const searchQuery = ref('')
 const { apps, loading, error, fetchApps } = useApps()
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDownloads } from '~/composables/admin/useDownloads'
 const { downloadsTree, loading, error, fetchDownloadsTree, totalDownloads } = useDownloads()
 
 const expandedNodes = ref(new Set<string>())

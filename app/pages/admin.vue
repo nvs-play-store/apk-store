@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminAuth } from '~/composables/admin/useAdminAuth'
 definePageMeta({
   layout: 'admin',
 })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useOrganisations } from '~/composables/admin/useOrganisations'
 const searchQuery = ref('')
 const { organisations, loading, error, fetchOrganisations } = useOrganisations()
 

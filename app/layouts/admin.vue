@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onClickOutside } from '@vueuse/core'
+import { useAdminAuth } from '~/composables/admin/useAdminAuth'
 
 const { user } = useAdminAuth()
 const isSidebarOpen = ref(false)

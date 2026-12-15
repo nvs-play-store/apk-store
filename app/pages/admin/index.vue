@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useAdminAuth } from '~/composables/admin/useAdminAuth'
+import { useApps } from '~/composables/admin/useApps'
+import { useUsers } from '~/composables/admin/useUsers'
+import { useOrganisations } from '~/composables/admin/useOrganisations'
+import { useDownloads } from '~/composables/admin/useDownloads'
 useAdminAuth()
 const { apps, fetchApps } = useApps()
 const { users, fetchUsers } = useUsers()
