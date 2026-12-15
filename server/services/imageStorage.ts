@@ -61,6 +61,7 @@ export async function parseProjectImages(event: H3Event): Promise<ParsedProjectI
       let size = 0
 
       const filePromise = new Promise<void>((fResolve, fReject) => {
+        file.pipe(out)
         file.on('data', (chunk: Buffer) => {
           size += chunk.length
           sha.update(chunk)
