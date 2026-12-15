@@ -101,7 +101,7 @@ onMounted(() => {
           <div v-for="project in organisation.projects" :key="project.id" class="project-card">
             <div class="project-info">
               <div class="project-logo">
-                <img
+                <img style="object-fit:cover;width:100%;height:100%"
                   v-if="project.logoImageId"
                   :src="`/api/projects/${project.id}/images/${project.logoImageId}`"
                   :alt="project.name"

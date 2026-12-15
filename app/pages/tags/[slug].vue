@@ -83,7 +83,7 @@ useSeoMeta({
         <template v-else-if="data">
           <article v-for="app in data?.items ?? []" :key="app.id" :class="$style.appCard" role="application">
             <div :class="$style.appHeader">
-              <img v-if="app.logoImageId" :src="`/api/projects/${app.id}/images/${app.logoImageId}`" :class="$style.appLogo" alt="Logo">
+              <img style="object-fit:cover;width:100%;height:100%" v-if="app.logoImageId" :src="`/api/projects/${app.id}/images/${app.logoImageId}`" :class="$style.appLogo" alt="Logo">
               <img v-else :src="`https://placehold.co/150?text=${app.name.charAt(0).toUpperCase()}`" :class="$style.appLogo" alt="Logo Placeholder">
               <div :class="$style.appTop">
                 <div :class="$style.appNameRow">
