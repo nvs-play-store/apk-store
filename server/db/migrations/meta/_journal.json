@@ -8,6 +8,13 @@
       "when": 1797354841822,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1797359451837,
+      "tag": "0001_seed_oauth_client_web",
+      "breakpoints": true
     }
   ]
 }
