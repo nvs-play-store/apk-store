@@ -1,7 +1,7 @@
 import { useAdminAuth, type AdminUser } from './useAdminAuth'
 
 export function useUsers() {
-  const { accessToken } = useAdminAuth()
+  const { getAccessToken } = useAuth()
   const users = useState<AdminUser[]>('users_list', () => [])
   const loading = useState('users_loading', () => false)
   const error = useState<string | null>('users_error', () => null)
@@ -12,7 +12,7 @@ export function useUsers() {
     try {
       const response = await $fetch<AdminUser[]>('/api/users/all', {
         headers: {
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer ${getAccessToken()}`,
           'X-Apk-Store-Admin': 'true',
         },
       })

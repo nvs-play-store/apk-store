@@ -12,7 +12,7 @@ export interface AdminApp {
 }
 
 export function useApps() {
-  const { accessToken } = useAdminAuth()
+  const { getAccessToken } = useAuth()
   const apps = useState<AdminApp[]>('apps_list', () => [])
   const loading = useState('apps_loading', () => false)
   const error = useState<string | null>('apps_error', () => null)
@@ -23,7 +23,7 @@ export function useApps() {
     try {
       const response = await $fetch<AdminApp[]>('/api/projects', {
         headers: {
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer ${getAccessToken()}`,
           'X-Apk-Store-Admin': 'true',
         },
       })

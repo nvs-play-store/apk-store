@@ -35,7 +35,7 @@ interface GlobalStatsResponse {
 }
 
 export function useDownloads() {
-  const { accessToken } = useAdminAuth()
+  const { getAccessToken } = useAuth()
   const downloadsTree = useState<OrganisationDownloads[]>('downloads_tree', () => [])
   const rawStats = useState<GlobalStatsResponse | null>('downloads_raw_stats', () => null)
   const loading = useState('downloads_loading', () => false)
@@ -47,7 +47,7 @@ export function useDownloads() {
     try {
       const response = await $fetch<GlobalStatsResponse>('/api/stats/global', {
         headers: {
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer ${getAccessToken()}`,
           'X-Apk-Store-Admin': 'true',
         },
       })

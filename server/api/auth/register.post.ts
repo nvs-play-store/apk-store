@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { eq } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
 import { defineEventHandler, readBody } from 'h3';
 import RegistrationConfirmation, { subject as RegistrationConfirmationSubject } from '../../../app/mails/RegistrationConfirmation.vue';
 import { getMailTemplates } from '../../../app/utils/emails';
@@ -26,12 +26,15 @@ export default defineEventHandler(async (event) => {
     return { error: "email_in_use" };
   }
   const pwHash = await hashPassword(body.password);
+  const [{ value: userCount }] = await db.select({ value: count() }).from(users);
   const [{ insertId }] = await db.insert(users).values({
     firstName: body.firstName,
     lastName: body.lastName,
     email: body.email,
     passwordHash: pwHash,
-    mustChangePassword: false
+    mustChangePassword: false,
+    // Premier compte créé sur une base vierge : super-admin (bootstrap)
+    isSuperAdmin: userCount === 0
   });
   const { html, text } = await getMailTemplates(RegistrationConfirmation, body);
   await sendEmail({

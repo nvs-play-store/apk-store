@@ -9,7 +9,7 @@ export interface AdminOrganisation {
 }
 
 export function useOrganisations() {
-  const { accessToken } = useAdminAuth()
+  const { getAccessToken } = useAuth()
   const organisations = useState<AdminOrganisation[]>('organisations_all', () => [])
   const loading = useState('organisations_loading', () => false)
   const error = useState<string | null>('organisations_error', () => null)
@@ -20,7 +20,7 @@ export function useOrganisations() {
     try {
       const response = await $fetch<AdminOrganisation[]>('/api/orgs', {
         headers: {
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer ${getAccessToken()}`,
           'X-Apk-Store-Admin': 'true',
         },
       })

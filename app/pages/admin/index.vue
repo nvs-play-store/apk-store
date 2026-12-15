@@ -15,7 +15,7 @@ interface ContactStat {
   count: number
 }
 
-const { data: contactStats, pending: contactStatsPending } = await useFetch<ContactStat[]>('/api/admin/contact-stats')
+const { data: contactStats, pending: contactStatsPending } = await useFetch<ContactStat[]>('/api/admin/contact-stats', { headers: { Authorization: `Bearer ${useAuth().getAccessToken()}` } })
 
 const colors = ['#4338ca', '#15803d', '#b45309', '#a21caf', '#e11d48', '#0891b2', '#4b5563']
 
