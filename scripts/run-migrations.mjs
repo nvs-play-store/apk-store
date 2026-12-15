@@ -55,16 +55,73 @@ try {
   if (baselineMode) {
     await markExistingMigrationsAsApplied(connection)
   } else {
+    await baselineExistingDatabaseIfNeeded(connection)
     const database = drizzle(connection)
     await migrate(database, { migrationsFolder })
     console.log('Migrations à jour : toutes les migrations en attente ont été appliquées.')
   }
 } catch (error) {
-  console.error(`Échec des migrations : ${error.code ?? error.message ?? error}`)
+  console.error(`Échec des migrations : ${error.cause?.sqlMessage ?? error.cause?.code ?? error.code ?? error.message ?? error}`)
   console.error('Vérifiez que MySQL est démarré et que DATABASE_URL est correcte.')
   process.exitCode = 1
 } finally {
   await connection?.end()
+}
+
+/**
+ * Base créée avant l'arrivée des migrations (ex. production) : les tables
+ * existent déjà mais __drizzle_migrations est vide, donc le migrator
+ * tenterait de rejouer 0000_init et échouerait sur CREATE TABLE.
+ * Dans ce cas précis, on aligne le seul écart connu (colonne
+ * project.created_by_user_id), puis on marque 0000_init comme appliquée.
+ * Les migrations suivantes, elles, seront bien exécutées.
+ */
+async function baselineExistingDatabaseIfNeeded(connection) {
+  const [[{ projectTableCount }]] = await connection.query(
+    `SELECT COUNT(*) AS projectTableCount FROM information_schema.tables
+     WHERE table_schema = DATABASE() AND table_name = 'project'`,
+  )
+  if (Number(projectTableCount) === 0) {
+    return // Base neuve : le migrator créera tout.
+  }
+
+  await connection.query(`
+    CREATE TABLE IF NOT EXISTS \`__drizzle_migrations\` (
+      id serial PRIMARY KEY,
+      hash text NOT NULL,
+      created_at bigint
+    )
+  `)
+  const [[{ appliedCount }]] = await connection.query(
+    'SELECT COUNT(*) AS appliedCount FROM `__drizzle_migrations`',
+  )
+  if (Number(appliedCount) > 0) {
+    return // Migrations déjà suivies : comportement normal.
+  }
+
+  console.log('Base existante détectée sans historique de migrations : baseline automatique de 0000_init.')
+
+  const [[{ columnCount }]] = await connection.query(
+    `SELECT COUNT(*) AS columnCount FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'project'
+       AND column_name = 'created_by_user_id'`,
+  )
+  if (Number(columnCount) === 0) {
+    await connection.query(
+      'ALTER TABLE `project` ADD COLUMN `created_by_user_id` bigint NULL, ADD INDEX `idx_project_created_by` (`created_by_user_id`)',
+    )
+    console.log('Colonne project.created_by_user_id ajoutée.')
+  }
+
+  const journal = JSON.parse(readFileSync(join(migrationsFolder, 'meta/_journal.json'), 'utf8'))
+  const initialMigration = journal.entries[0]
+  const migrationSql = readFileSync(join(migrationsFolder, `${initialMigration.tag}.sql`), 'utf8')
+  const migrationHash = createHash('sha256').update(migrationSql).digest('hex')
+  await connection.query(
+    'INSERT INTO `__drizzle_migrations` (`hash`, `created_at`) VALUES (?, ?)',
+    [migrationHash, initialMigration.when],
+  )
+  console.log(`Marquée comme appliquée (SQL non exécuté) : ${initialMigration.tag}`)
 }
 
 /**
