@@ -49,7 +49,7 @@ const isAuthed = computed(() => auth.isAuthenticated.value)
 
 const me = ref<Me | null>(null)
 const refreshMe = async () => {
-  me.value = await $fetch<Me>('/api/me')
+  me.value = await $fetch<Me>('/api/me', { headers: { Authorization: `Bearer ${auth.getAccessToken()}` } })
 }
 
 watchEffect(async () => {

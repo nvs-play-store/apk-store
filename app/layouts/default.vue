@@ -21,6 +21,7 @@ const $styles = useCssModule()
 const { data: me, refresh } = await useFetch<Me | null>('/api/me', {
   // ne pas spammer si non connecté
   immediate: false,
+  headers: computed(() => ({ Authorization: `Bearer ${auth.getAccessToken()}` })),
 })
 
 const router = useRouter()
