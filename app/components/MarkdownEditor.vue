@@ -43,7 +43,8 @@ function linePrefix(prefix: string) {
 <style scoped>
 .md-editor { border: 1px solid var(--border-color, #333); border-radius: 12px; overflow: hidden; }
 .md-toolbar { display: flex; gap: 4px; flex-wrap: wrap; padding: 6px; background: rgba(255,255,255,.04); }
-.md-toolbar button { background: transparent; color: inherit; border: 1px solid var(--border-color, #333); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.md-toolbar button { background: var(--card-bg); color: var(--primary-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 14px; font-weight: 700; transition: all .2s; }
+.md-toolbar button:hover { background: var(--border-color); }
 .md-panes { display: grid; grid-template-columns: 1fr 1fr; }
 @media (max-width: 700px) { .md-panes { grid-template-columns: 1fr; } }
 .md-input { background: transparent; color: inherit; border: 0; padding: 12px; resize: vertical; font-family: monospace; }

@@ -153,6 +153,7 @@ async function deleteProject(project: OrgProject) {
           <button
             v-if="isOrgCreator"
             type="button"
+            style="background:var(--card-bg);border:1px solid var(--border-color);border-radius:8px;color:var(--primary-color);cursor:pointer;font-size:14px;font-weight:700;padding:6px 12px"
             @click="transferOrganisation"
           >
             Transférer l'organisation

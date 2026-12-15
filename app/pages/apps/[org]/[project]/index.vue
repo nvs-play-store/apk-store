@@ -352,7 +352,7 @@ async function deleteLatestVersion() {
               <div v-if="version.changelog || isOrgAdmin" :class="$style.changelog">
                 <strong>Changelog:</strong>
                 <MarkdownContent v-if="version.changelog" :source="version.changelog" />
-                <button v-if="isOrgAdmin" type="button" @click.stop.prevent="editChangelog(version)">
+                <button v-if="isOrgAdmin" type="button" style="background:var(--card-bg);border:1px solid var(--border-color);border-radius:8px;color:var(--primary-color);cursor:pointer;font-size:14px;font-weight:700;padding:6px 12px" @click.stop.prevent="editChangelog(version)">
                   Modifier le changelog
                 </button>
               </div>
@@ -368,12 +368,12 @@ async function deleteLatestVersion() {
       </div>
     </main>
   <div v-if="editingVersion" style="position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px">
-      <div style="background:#14141f;border-radius:16px;padding:20px;width:min(900px,100%);max-height:90vh;overflow:auto">
+      <div style="background:var(--card-bg);color:var(--text-color);border:1px solid var(--border-color);border-radius:16px;padding:20px;width:min(900px,100%);max-height:90vh;overflow:auto">
         <h3>Changelog v{{ editingVersion.versionName }} (markdown)</h3>
         <MarkdownEditor v-model="editingChangelog" />
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
-          <button type="button" @click="editingVersion = null">Annuler</button>
-          <button type="button" @click="saveChangelog">Enregistrer</button>
+          <button type="button" style="background:var(--card-bg);border:1px solid var(--border-color);border-radius:12px;color:var(--text-color);cursor:pointer;font-size:14px;font-weight:750;padding:12px 20px" @click="editingVersion = null">Annuler</button>
+          <button type="button" style="background:var(--text-color);border:1px solid var(--border-color);border-radius:12px;color:var(--bg-color);cursor:pointer;font-weight:750;padding:12px 20px" @click="saveChangelog">Enregistrer</button>
         </div>
       </div>
     </div>
