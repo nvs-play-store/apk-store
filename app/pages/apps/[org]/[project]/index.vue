@@ -195,7 +195,7 @@ async function deleteLatestVersion() {
         <header :class="$style.header">
           <div :class="$style.headerMain">
             <div :class="$style.titleRow">
-              <img style="object-fit:cover"
+              <img style="object-fit:contain;background:#fff"
                 v-if="project.logoImageId"
                 :src="`/api/projects/${project.id}/images/${project.logoImageId}`"
                 :class="$style.logo"

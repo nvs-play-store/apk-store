@@ -110,7 +110,7 @@ function clearTag() {
         <template v-else>
           <article v-for="app in data?.items" :key="app.id" :class="$style.appCard" role="application">
             <div :class="$style.appHeader">
-              <img style="object-fit:cover"
+              <img style="object-fit:contain;background:#fff"
                 v-if="app.logoImageId"
                 :src="`/api/projects/${app.id}/images/${app.logoImageId}`"
                 :class="$style.appLogo"

@@ -319,7 +319,7 @@ async function onDeleteProject() {
           <label :class="$style.field">
             <span :class="$style.label">Logo (Carré recommandé)</span>
             <div v-if="project?.logoImageId" :class="$style.currentLogo">
-              <img style="object-fit:cover" :src="`/api/projects/${project.id}/images/${project.logoImageId}`" alt="Logo actuel">
+              <img style="object-fit:contain;background:#fff" :src="`/api/projects/${project.id}/images/${project.logoImageId}`" alt="Logo actuel">
             </div>
             <input type="file" accept="image/*" :class="$style.input" @change="onLogoChange">
           </label>
