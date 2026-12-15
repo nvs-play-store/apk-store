@@ -83,7 +83,7 @@ export function useAuth() {
     session.value = {
       userId,
       accessToken: res.access_token,
-      refreshToken: res.refresh_token,
+      refreshToken: res.refresh_token ?? session.value?.refreshToken,
       expiresAtMs: nowMs() + res.expires_in * 1000,
       scope: res.scope,
     }
@@ -173,8 +173,19 @@ export function useAuth() {
     return session.value.accessToken
   }
 
+  async function ensureAccessToken(): Promise<string | null> {
+    const current = getAccessToken()
+    if (current) return current
+    if (session.value?.refreshToken) {
+      try { await refreshToken() } catch { return null }
+      return getAccessToken()
+    }
+    return null
+  }
+
   return {
     session,
+    ensureAccessToken,
     isAuthenticated,
     register,
     login,

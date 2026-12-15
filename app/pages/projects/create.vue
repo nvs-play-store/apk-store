@@ -20,6 +20,7 @@ interface MyOrganisation {
   role: string
 }
 
+await auth.ensureAccessToken()
 const { data: organisations, pending: loadingOrgs } = await useFetch<MyOrganisation[]>('/api/me/organisations', {
   headers: { Authorization: `Bearer ${auth.getAccessToken()}` },
   server: false,
