@@ -161,6 +161,12 @@ export function useAuth() {
   }
 
   function getAccessToken(): string | null {
+    if (!session.value && import.meta.client) {
+      // La session peut avoir été écrite par le login sans que l'état
+      // partagé de cette instance l'ait encore : relire le localStorage.
+      const stored = readSession()
+      if (stored) session.value = stored
+    }
     if (!session.value) return null
     const buffer = 30 * 1000
     if (session.value.expiresAtMs - buffer <= nowMs()) return null

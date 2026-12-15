@@ -117,6 +117,7 @@ async function submitAll() {
 
     await $fetch('/api/orgs', {
       method: 'POST',
+      headers: { Authorization: `Bearer ${auth.getAccessToken()}` },
       body: {
         name: orgForm.name.trim(),
         slug: orgForm.slug.trim(),
