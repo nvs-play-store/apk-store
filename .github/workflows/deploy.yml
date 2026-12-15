@@ -146,6 +146,17 @@ jobs:
           done
           echo ".env généré : $(wc -l < .env) variables."
 
+      - name: Préparer l'artefact (contenu de .output à la racine)
+        run: |
+          # Le contenu de .output doit arriver à la racine du dossier de
+          # déploiement, au même niveau que les .pem et le .env :
+          # server/index.mjs, public/, nitro.json, package.json, .env
+          rm -rf deploy-artifact
+          mkdir deploy-artifact
+          cp -a .output/. deploy-artifact/
+          cp package.json .env deploy-artifact/
+          ls -la deploy-artifact
+
       - name: Nettoyer le serveur (tout supprimer sauf les clés .pem)
         uses: appleboy/ssh-action@v1
         with:
@@ -188,7 +199,8 @@ jobs:
           password: ${{ secrets.SSH_PASSWORD }}
           port: ${{ secrets.SSH_PORT || 22 }}
           # pas de fingerprint : vérification de la clé d'hôte désactivée
-          source: ".output,package.json,.env"
+          source: "deploy-artifact"
+          strip_components: 1
           target: ${{ env.DEPLOY_PATH }}
 
       - name: Vérifier les clés .pem
@@ -206,7 +218,7 @@ jobs:
             # Les .pem doivent être bit à bit identiques à avant le déploiement.
             sha256sum -c /tmp/apk-store-pem-hashes.txt
             rm -f /tmp/apk-store-pem-hashes.txt
-            test -f .output/server/index.mjs
+            test -f server/index.mjs
             test -f .env
 
       - name: Redémarrer le site via l'API REST Alwaysdata
