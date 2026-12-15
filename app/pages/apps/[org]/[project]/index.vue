@@ -117,6 +117,28 @@ watch(auth.isAuthenticated, () => {
   refreshMyOrgs()
 })
 
+const isOrgAdmin = computed(() => {
+  if (!auth.isAuthenticated.value || !myOrgs.value || !project.value) return false
+  const myOrg = myOrgs.value.find(o => o.id === project.value!.organisationId)
+  return !!myOrg && myOrg.role === 'ADMIN'
+})
+
+async function editChangelog(version: ProjectVersion) {
+  if (!project.value) return
+  const changelog = prompt(`Changelog de la version v${version.versionName} :`, version.changelog || '')
+  if (changelog === null) return
+  try {
+    await $fetch(`/api/projects/${project.value.id}/versions/${version.id}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${auth.getAccessToken()}` },
+      body: { changelog },
+    })
+    await refreshProject()
+  } catch (e: any) {
+    alert(e.data?.message || 'Une erreur est survenue lors de la modification du changelog.')
+  }
+}
+
 const canManage = computed(() => {
   if (!auth.isAuthenticated.value || !myOrgs.value || !project.value) return false
   const myOrg = myOrgs.value.find(o => o.id === project.value!.organisationId)
@@ -322,9 +344,12 @@ async function deleteLatestVersion() {
                 </button>
                 <span v-else :class="$style.noApk">Aucun APK</span>
               </div>
-              <div v-if="version.changelog" :class="$style.changelog">
+              <div v-if="version.changelog || isOrgAdmin" :class="$style.changelog">
                 <strong>Changelog:</strong>
-                <p>{{ version.changelog }}</p>
+                <p v-if="version.changelog">{{ version.changelog }}</p>
+                <button v-if="isOrgAdmin" type="button" @click.stop.prevent="editChangelog(version)">
+                  Modifier le changelog
+                </button>
               </div>
               <div v-if="version.sha256" :class="$style.sha" :title="`SHA-256: ${version.sha256}`">
                 SHA-256: <code>{{ version.sha256 }}</code>

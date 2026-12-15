@@ -62,6 +62,24 @@ function isCreatorOf(item?: { isCreator?: boolean, createdByUserId?: number | nu
 
 const isOrgCreator = computed(() => isCreatorOf(org.value))
 const deletingOrg = ref(false)
+async function transferOrganisation() {
+  if (!org.value) return
+  const email = prompt("Email du nouvel utilisateur propriétaire de l'organisation :")
+  if (!email) return
+  if (!confirm(`Transférer définitivement « ${org.value.name} » à ${email} ? Vous resterez membre admin, mais plus propriétaire.`)) return
+  try {
+    await $fetch(`/api/orgs/${org.value.id}/transfer`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${auth.getAccessToken()}` },
+      body: { email },
+    })
+    alert('Organisation transférée.')
+    await refreshOrg()
+  } catch (e: any) {
+    alert(e.data?.message || "Une erreur est survenue lors du transfert.")
+  }
+}
+
 const deletingProjectId = ref<number | null>(null)
 const deleteError = ref<string | null>(null)
 
@@ -132,6 +150,13 @@ async function deleteProject(project: OrgProject) {
           <div v-if="org.isMember" :class="$style.badge">
             Membre
           </div>
+          <button
+            v-if="isOrgCreator"
+            type="button"
+            @click="transferOrganisation"
+          >
+            Transférer l'organisation
+          </button>
           <button
             v-if="isOrgCreator"
             type="button"
