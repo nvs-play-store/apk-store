@@ -1,0 +1,156 @@
+# Déploiement APK Store sur le serveur (Alwaysdata) via SCP.
+#
+# À placer dans .github/workflows/deploy.yml pour l'activer
+# (le connecteur GitHub de Muse n'a pas la permission "workflows",
+# ce fichier est donc versionné ici comme gabarit, à copier une fois).
+#
+# Secrets GitHub à créer (Settings > Secrets and variables > Actions) :
+#   SSH_HOST       hôte SSH du serveur (ex. ssh-nicolas-choquet.alwaysdata.net)
+#   SSH_USERNAME   utilisateur SSH
+#   SSH_PASSWORD   mot de passe SSH (authentification par mot de passe)
+#   SSH_PORT       port SSH (optionnel, 22 par défaut)
+#   APP_ENV_FILE   contenu complet du .env de production
+#                  (le nettoyage supprime tout sauf les .pem, le .env
+#                  est donc réécrit depuis ce secret à chaque déploiement)
+# Variables GitHub optionnelles :
+#   DEPLOY_PATH      dossier du site sur le serveur
+#                    (défaut : /home/nicolas-choquet/www/apk-store)
+#   RESTART_COMMAND  commande de redémarrage de l'app Node, si besoin
+#
+# Aucun fingerprint : la vérification de la clé d'hôte est volontairement
+# désactivée (champ fingerprint absent = vérification ignorée chez appleboy).
+
+name: Déployer sur le serveur
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/home/nicolas-choquet/www/apk-store' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lancer les tests (si un script test existe)
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then
+            npm test
+          else
+            echo "Aucun script test dans package.json, étape ignorée."
+          fi
+
+      - name: Builder l'application
+        env:
+          # Valeurs factices : le build n'a pas besoin des vrais secrets,
+          # ils ne sont lus qu'au démarrage du serveur.
+          APP_ORIGIN: https://apk-store.nicolas-choquet.fr
+          DATABASE_URL: mysql://build:build@localhost:3306/build
+          APK_STORAGE_ROOT: ./storage/apks
+          APK_MAX_BYTES: "209715200"
+          JWT_ISSUER: https://apk-store.nicolas-choquet.fr
+          JWT_AUDIENCE: apk-store
+          JWT_ACCESS_TTL_SECONDS: "900"
+          JWT_REFRESH_TTL_SECONDS: "2592000"
+          JWT_PRIVATE_KEY_PEM: jwt-private.pem
+          JWT_PUBLIC_KEY_PEM: jwt-public.pem
+          OAUTH_AUTH_CODE_TTL_SECONDS: "600"
+        run: npm run build
+
+      - name: Préparer le .env de production depuis le secret
+        env:
+          APP_ENV_FILE: ${{ secrets.APP_ENV_FILE }}
+        run: |
+          if [ -z "$APP_ENV_FILE" ]; then
+            echo "::error::Secret APP_ENV_FILE manquant : le nettoyage supprime le .env du serveur, il doit être réécrit depuis ce secret."
+            exit 1
+          fi
+          printf '%s\n' "$APP_ENV_FILE" > .env
+
+      - name: Nettoyer le serveur (tout supprimer sauf les clés .pem)
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          # pas de fingerprint : vérification de la clé d'hôte désactivée
+          envs: DEPLOY_PATH
+          script: |
+            set -eu
+            case "$DEPLOY_PATH" in
+              ""|"/"|"/home"|"/home/"*)
+                if [ "$DEPLOY_PATH" = "" ] || [ "$DEPLOY_PATH" = "/" ]; then
+                  echo "DEPLOY_PATH dangereux, abandon."; exit 1
+                fi
+                ;;
+            esac
+            test -d "$DEPLOY_PATH"
+            cd "$DEPLOY_PATH"
+            # Les deux clés JWT doivent exister et rester strictement identiques.
+            test -f jwt-private.pem
+            test -f jwt-public.pem
+            sha256sum jwt-private.pem jwt-public.pem > /tmp/apk-store-pem-hashes.txt
+            # Tout supprimer sauf les .pem et les données uploadées
+            # (storage/ et uploads/ contiennent les APK des utilisateurs).
+            find . -mindepth 1 -maxdepth 1 \
+              ! -name 'jwt-private.pem' \
+              ! -name 'jwt-public.pem' \
+              ! -name 'storage' \
+              ! -name 'uploads' \
+              -exec rm -rf {} +
+            ls -la
+
+      - name: Copier le build sur le serveur (SCP, mot de passe, sans fingerprint)
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          # pas de fingerprint : vérification de la clé d'hôte désactivée
+          source: ".output,package.json,.env"
+          target: ${{ env.DEPLOY_PATH }}
+
+      - name: Vérifier les clés .pem et redémarrer si demandé
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          # pas de fingerprint : vérification de la clé d'hôte désactivée
+          envs: DEPLOY_PATH,RESTART_COMMAND
+          script: |
+            set -eu
+            cd "$DEPLOY_PATH"
+            # Les .pem doivent être bit à bit identiques à avant le déploiement.
+            sha256sum -c /tmp/apk-store-pem-hashes.txt
+            rm -f /tmp/apk-store-pem-hashes.txt
+            test -f .output/server/index.mjs
+            test -f .env
+            if [ -n "${RESTART_COMMAND:-}" ]; then
+              eval "$RESTART_COMMAND"
+            else
+              echo "Pas de RESTART_COMMAND définie : pensez à redémarrer l'app Node si nécessaire."
+            fi
+        env:
+          RESTART_COMMAND: ${{ vars.RESTART_COMMAND }}
