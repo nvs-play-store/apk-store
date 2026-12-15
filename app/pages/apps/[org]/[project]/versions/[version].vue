@@ -230,7 +230,7 @@ async function deleteVersion() {
           <section :class="$style.section">
             <h2 :class="$style.sectionTitle">Notes de mise à jour</h2>
             <div :class="$style.changelog">
-              <p v-if="version.changelog">{{ version.changelog }}</p>
+              <MarkdownContent v-if="version.changelog" :source="version.changelog" />
               <p v-else :class="$style.empty">Aucune note pour cette version.</p>
             </div>
           </section>

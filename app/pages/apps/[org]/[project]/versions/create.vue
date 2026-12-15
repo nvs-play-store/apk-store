@@ -107,12 +107,8 @@ async function onSubmit() {
             <span :class="$style.hint">Ex: 1.2.4, v2-beta, 2024.01...</span>
           </label>
           <label :class="$style.field">
-            <span :class="$style.label">Changelog</span>
-            <textarea
-              v-model="form.changelog"
-              :class="[$style.input, $style.textarea]"
-              placeholder="Notes de mise à jour..."
-            />
+            <span :class="$style.label">Changelog (markdown)</span>
+<MarkdownEditor v-model="form.changelog" />
           </label>
           <label :class="$style.checkboxField">
             <input v-model="form.isPrerelease" type="checkbox">

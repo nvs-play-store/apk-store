@@ -123,16 +123,21 @@ const isOrgAdmin = computed(() => {
   return !!myOrg && myOrg.role === 'ADMIN'
 })
 
-async function editChangelog(version: ProjectVersion) {
-  if (!project.value) return
-  const changelog = prompt(`Changelog de la version v${version.versionName} :`, version.changelog || '')
-  if (changelog === null) return
+const editingVersion = ref<ProjectVersion | null>(null)
+const editingChangelog = ref('')
+function editChangelog(version: ProjectVersion) {
+  editingVersion.value = version
+  editingChangelog.value = version.changelog || ''
+}
+async function saveChangelog() {
+  if (!project.value || !editingVersion.value) return
   try {
-    await $fetch(`/api/projects/${project.value.id}/versions/${version.id}`, {
+    await $fetch(`/api/projects/${project.value.id}/versions/${editingVersion.value.id}`, {
       method: 'PATCH',
       headers: { Authorization: `Bearer ${auth.getAccessToken()}` },
-      body: { changelog },
+      body: { changelog: editingChangelog.value },
     })
+    editingVersion.value = null
     await refreshProject()
   } catch (e: any) {
     alert(e.data?.message || 'Une erreur est survenue lors de la modification du changelog.')
@@ -346,7 +351,7 @@ async function deleteLatestVersion() {
               </div>
               <div v-if="version.changelog || isOrgAdmin" :class="$style.changelog">
                 <strong>Changelog:</strong>
-                <p v-if="version.changelog">{{ version.changelog }}</p>
+                <MarkdownContent v-if="version.changelog" :source="version.changelog" />
                 <button v-if="isOrgAdmin" type="button" @click.stop.prevent="editChangelog(version)">
                   Modifier le changelog
                 </button>
@@ -362,6 +367,16 @@ async function deleteLatestVersion() {
         </section>
       </div>
     </main>
+  <div v-if="editingVersion" style="position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px">
+      <div style="background:#14141f;border-radius:16px;padding:20px;width:min(900px,100%);max-height:90vh;overflow:auto">
+        <h3>Changelog v{{ editingVersion.versionName }} (markdown)</h3>
+        <MarkdownEditor v-model="editingChangelog" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+          <button type="button" @click="editingVersion = null">Annuler</button>
+          <button type="button" @click="saveChangelog">Enregistrer</button>
+        </div>
+      </div>
+    </div>
   </NuxtLayout>
 </template>
 
