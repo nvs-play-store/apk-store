@@ -1,0 +1,45 @@
+{
+  "name": "apk-store",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "start": "node --env-file=.env .output/server/index.mjs",
+    "db:generate": "node --env-file-if-exists=.env.local --env-file-if-exists=.env node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "node scripts/run-migrations.mjs",
+    "db:migrate:baseline": "node scripts/run-migrations.mjs --baseline",
+    "db:check": "node --env-file-if-exists=.env.local --env-file-if-exists=.env node_modules/drizzle-kit/bin.cjs check",
+    "db:push": "node --env-file-if-exists=.env.local --env-file-if-exists=.env node_modules/drizzle-kit/bin.cjs push",
+    "jwt:generate": "node scripts/generate-jwt-keys.mjs"
+  },
+  "dependencies": {
+    "@vite-pwa/nuxt": "^1.1.0",
+    "@vue-email/components": "^0.0.21",
+    "@vue-email/render": "^0.0.9",
+    "@vueuse/core": "^14.1.0",
+    "argon2": "^0.41.1",
+    "busboy": "^1.6.0",
+    "drizzle-orm": "^0.44.0",
+    "idb": "^8.0.3",
+    "jose": "^5.9.4",
+    "mysql2": "^3.11.0",
+    "nanoid": "^5.0.7",
+    "nodemailer": "7.0.11",
+    "nuxt": "^4.2.2",
+    "vue": "^3.5.26",
+    "vue-router": "^4.6.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/busboy": "^1.5.4",
+    "@types/node": "^25.0.8",
+    "@types/nodemailer": "^7.0.5",
+    "drizzle-kit": "^0.31.4",
+    "typescript": "^5.6.3",
+    "unplugin-vue": "^8.0.1"
+  }
+}

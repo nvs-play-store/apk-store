@@ -1,0 +1,22 @@
+# Dépendances et sorties de build Nuxt/Nitro
+node_modules
+.nuxt
+.output
+.nitro
+.cache
+dist
+
+# Secrets : jamais dans le dépôt
+.env
+.env.*
+!.env.example
+*.pem
+
+# Données locales : APK uploadés et état Nitro
+uploads
+storage
+.data
+
+# Divers
+*.log
+.DS_Store
