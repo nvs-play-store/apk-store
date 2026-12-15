@@ -81,6 +81,8 @@ async function baselineExistingDatabaseIfNeeded(connection) {
     `SELECT COUNT(*) AS projectTableCount FROM information_schema.tables
      WHERE table_schema = DATABASE() AND table_name = 'project'`,
   )
+  const [[{ databaseName }]] = await connection.query('SELECT DATABASE() AS databaseName')
+  console.log(`Base "${databaseName}" : table project présente = ${Number(projectTableCount) > 0}.`)
   if (Number(projectTableCount) === 0) {
     return // Base neuve : le migrator créera tout.
   }
@@ -95,6 +97,7 @@ async function baselineExistingDatabaseIfNeeded(connection) {
   const [[{ appliedCount }]] = await connection.query(
     'SELECT COUNT(*) AS appliedCount FROM `__drizzle_migrations`',
   )
+  console.log(`Migrations déjà enregistrées : ${appliedCount}.`)
   if (Number(appliedCount) > 0) {
     return // Migrations déjà suivies : comportement normal.
   }
