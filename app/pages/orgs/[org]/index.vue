@@ -166,7 +166,7 @@ async function deleteProject(project: OrgProject) {
             <div v-for="project in org.projects" :key="project.id" :class="$style.projectCardWrapper">
               <NuxtLink :to="`/apps/${org.slug}/${project.slug}`" :class="$style.projectCard">
                 <div :class="$style.projectHeader">
-                  <img style="object-fit:cover;width:100%;height:100%"
+                  <img style="object-fit:cover"
                     v-if="project.logoImageId"
                     :src="`/api/projects/${project.id}/images/${project.logoImageId}`"
                     :class="$style.projectLogo"
