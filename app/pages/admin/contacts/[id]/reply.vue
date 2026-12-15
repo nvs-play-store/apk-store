@@ -13,7 +13,7 @@ interface ContactMessage {
   createdAt: string
 }
 
-const { data: originalMessage, pending } = await useFetch<ContactMessage>(`/api/admin/contact-messages/${messageId}`)
+const { data: originalMessage, pending } = await useFetch<ContactMessage>(`/api/admin/contact-messages/${messageId}`, { headers: { Authorization: `Bearer ${useAuth().getAccessToken()}` } })
 
 const replyContent = ref('')
 const isSending = ref(false)
@@ -36,6 +36,7 @@ async function sendReply() {
   try {
     await $fetch(`/api/admin/contact-messages/${messageId}/reply`, {
       method: 'POST',
+      headers: { Authorization: `Bearer ${useAuth().getAccessToken()}` },
       body: { message: replyContent.value },
     })
     alert('Réponse envoyée avec succès !')

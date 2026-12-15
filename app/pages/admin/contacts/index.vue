@@ -8,7 +8,7 @@ interface ContactMessage {
   createdAt: string
 }
 
-const { data: messages, pending } = await useFetch<ContactMessage[]>('/api/admin/contact-messages')
+const { data: messages, pending } = await useFetch<ContactMessage[]>('/api/admin/contact-messages', { headers: { Authorization: `Bearer ${useAuth().getAccessToken()}` } })
 
 function formatDate(dateStr: string) {
   const date = new Date(dateStr)
