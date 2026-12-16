@@ -15,13 +15,44 @@ interface Me {
   mustChangePassword?: boolean
 }
 
+const siteUrl = 'https://apk-store.nicolas-choquet.fr'
+const seoTitle = 'APK Store — Le store d\'APKs pour les développeurs'
+const seoDescription = "Publiez, versionnez et distribuez vos applications Android en APK : organisations, projets, versions avec changelogs markdown et téléchargements, dans un store privé pensé pour les développeurs."
 useSeoMeta({
-  title: 'APK Store',
-  ogTitle: 'APK Store',
-  description: "Un store d'APKs pour les développeurs",
-  ogDescription: "Un store d'APKs pour les développeurs",
-  ogImage: '/pwa-512x512.png',
-  twitterCard: 'app',
+  title: seoTitle,
+  description: seoDescription,
+  keywords: 'APK, Android, store, distribution, développeurs, versions, changelog, applications',
+  robots: 'index, follow',
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+  ogUrl: siteUrl + '/',
+  ogSiteName: 'APK Store',
+  ogLocale: 'fr_FR',
+  ogImage: siteUrl + '/pwa-512x512.png',
+  ogImageAlt: 'Logo APK Store',
+  ogImageWidth: 512,
+  ogImageHeight: 512,
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: siteUrl + '/pwa-512x512.png',
+  twitterImageAlt: 'Logo APK Store',
+})
+useHead({
+  link: [{ rel: 'canonical', href: siteUrl + '/' }],
+  meta: [{ name: 'theme-color', content: '#0f172a' }],
+  script: [{
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'APK Store',
+      url: siteUrl + '/',
+      description: seoDescription,
+      inLanguage: 'fr-FR',
+    }),
+  }],
 })
 
 const route = useRoute()
