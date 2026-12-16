@@ -135,7 +135,12 @@ export function useAuth() {
         setSessionFromTokenResponse(res)
       } catch (e) {
         console.error('Failed to refresh token', e)
-        session.value = null
+        // Ne déconnecter que si le serveur rejette définitivement le
+        // refresh token (400/401). Un redémarrage serveur (502, réseau)
+        // est transitoire : la session doit survivre.
+        const status = (e as { statusCode?: number, status?: number })?.statusCode
+          ?? (e as { status?: number })?.status
+        if (status === 400 || status === 401) session.value = null
         throw e
       } finally {
         isRefreshing = false

@@ -54,8 +54,10 @@ export default defineNuxtPlugin(() => {
             return await original(request, opts)
           }
         } catch (refreshErr) {
-          console.error('Refresh failed, logging out', refreshErr)
-          auth.logout()
+          // Échec transitoire (redémarrage serveur, 502, réseau) :
+          // ne pas déconnecter, la session reste valable.
+          // refreshToken() n'efface la session que sur rejet 400/401.
+          console.error('Refresh failed', refreshErr)
           throw err
         }
       }

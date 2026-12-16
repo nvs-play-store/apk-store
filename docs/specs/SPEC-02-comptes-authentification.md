@@ -7,3 +7,4 @@
 - Mot de passe oublié / réinitialisation par code de vérification email.
 - Rate limiting sur les endpoints sensibles (inscription, connexion, contact).
 - Les emails ne contiennent **jamais le mot de passe en clair** : dans le mail de bienvenue, il est masqué par des `*` (un par caractère).
+- La session survit à un redémarrage du serveur : un échec transitoire du refresh (502, réseau) ne déconnecte pas ; seule une rejection définitive du refresh token (400/401) efface la session. La vignette utilisateur rafraîchit le token expiré et réessaie pendant le redémarrage au lieu d'afficher « Compte ».

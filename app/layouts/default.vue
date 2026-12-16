@@ -188,9 +188,27 @@ async function handleLogout() {
   await router.push('/')
 }
 
+let loadingMe = false
+async function loadMe() {
+  if (loadingMe || me.value) return
+  loadingMe = true
+  try {
+    // Token expiré : le rafraîchir avant l'appel, sinon Bearer null -> 401.
+    // Serveur en redémarrage : réessayer quelques fois au lieu
+    // d'afficher « Compte » comme si on était déconnecté.
+    for (let attempt = 0; attempt < 6 && !me.value; attempt++) {
+      if (attempt > 0) await new Promise(r => setTimeout(r, 2000))
+      await auth.ensureAccessToken()
+      await refresh()
+    }
+  } finally {
+    loadingMe = false
+  }
+}
+
 watchEffect(() => {
   if (isAuthed.value) {
-    if (!me.value) refresh()
+    if (!me.value) loadMe()
   }
   else {
     me.value = null
