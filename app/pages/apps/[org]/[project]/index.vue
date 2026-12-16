@@ -40,17 +40,32 @@ const { data: project, error, pending, refresh: refreshProject } = await useFetc
   computed(() => `/api/apps/${orgSlug.value}/${projectSlug.value}`),
   {
     headers: { Authorization: `Bearer ${auth.getAccessToken()}` },
-    server: false,
   },
 )
 
+const siteUrl = 'https://apk-store.nicolas-choquet.fr'
+const seoTitle = computed(() => project.value ? `${project.value.name} — APK Store` : 'Projet — APK Store')
+const seoDescription = computed(() => project.value?.description || (project.value ? `Téléchargez ${project.value.name} par ${project.value.organisationName} sur APK Store : versions, changelogs et APK.` : "Un store d'APKs pour les développeurs"))
+const seoImage = computed(() => project.value?.logoImageId ? `${siteUrl}/api/projects/${project.value.id}/images/${project.value.logoImageId}` : siteUrl + '/pwa-512x512.png')
 useSeoMeta({
-  title: () => `APK Store | Projet : ${project.value?.name}`,
-  ogTitle: () => `APK Store | Projet : ${project.value?.name}`,
-  description: () => `APK Store | Projet : ${project.value?.name}`,
-  ogDescription: () => `APK Store | Projet : ${project.value?.name}`,
-  ogImage: '/pwa-512x512.png',
-  twitterCard: 'app',
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+  ogUrl: () => `${siteUrl}/apps/${orgSlug.value}/${projectSlug.value}`,
+  ogSiteName: 'APK Store',
+  ogLocale: 'fr_FR',
+  ogImage: seoImage,
+  ogImageAlt: () => project.value ? `Logo ${project.value.name}` : 'Logo APK Store',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: seoImage,
+})
+useHead({
+  link: [{ rel: 'canonical', href: () => `${siteUrl}/apps/${orgSlug.value}/${projectSlug.value}` }],
+  meta: [{ name: 'theme-color', content: '#0f172a' }],
 })
 
 watch(auth.isAuthenticated, () => {

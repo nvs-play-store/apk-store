@@ -29,7 +29,6 @@ const { data: project, error, pending, refresh } = await useFetch<Project>(
   `/api/apps/${orgSlug.value}/${projectSlug.value}`,
   {
     headers: { Authorization: `Bearer ${auth.getAccessToken()}` },
-    server: false,
   },
 )
 
@@ -38,13 +37,32 @@ const version = computed(() => {
   return project.value.versions.find(v => String(v.id) === versionId.value)
 })
 
+const siteUrl = 'https://apk-store.nicolas-choquet.fr'
+const seoTitle = computed(() => project.value && version.value ? `${project.value.name} v${version.value.versionName} — APK Store` : 'Version — APK Store')
+const seoDescription = computed(() => {
+  const changelog = version.value?.changelog?.replace(/[#>*`\[\]()]/g, '').replace(/\s+/g, ' ').trim()
+  if (changelog) return changelog.slice(0, 200)
+  return project.value && version.value ? `Version ${version.value.versionName} de ${project.value.name} sur APK Store : changelog et téléchargement de l'APK.` : "Un store d'APKs pour les développeurs"
+})
 useSeoMeta({
-  title: () => `APK Store | Projet : ${project.value?.name} | Version ${version.value?.versionName}`,
-  ogTitle: () => `APK Store | Projet : ${project.value?.name} | Version ${version.value?.versionName}`,
-  description: () => `Projet : ${project.value?.name} | Version ${version.value?.versionName}`,
-  ogDescription: () => `Projet : ${project.value?.name} | Version ${version.value?.versionName}`,
-  ogImage: '/pwa-512x512.png',
-  twitterCard: 'app',
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+  ogUrl: () => `${siteUrl}/apps/${orgSlug.value}/${projectSlug.value}/versions/${versionId.value}`,
+  ogSiteName: 'APK Store',
+  ogLocale: 'fr_FR',
+  ogImage: siteUrl + '/pwa-512x512.png',
+  ogImageAlt: 'Logo APK Store',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: siteUrl + '/pwa-512x512.png',
+})
+useHead({
+  link: [{ rel: 'canonical', href: () => `${siteUrl}/apps/${orgSlug.value}/${projectSlug.value}/versions/${versionId.value}` }],
+  meta: [{ name: 'theme-color', content: '#0f172a' }],
 })
 
 interface MyOrganisation {
