@@ -17,6 +17,7 @@ const form = reactive({
   name: '',
   slug: '',
 })
+const logoFile = ref<File | null>(null)
 const busy = ref(false)
 const errorMsg = ref<string | null>(null)
 
@@ -50,10 +51,14 @@ async function onSubmit() {
   }
   busy.value = true
   try {
+    const formData = new FormData()
+    formData.append('name', parsed.data.name)
+    formData.append('slug', parsed.data.slug)
+    if (logoFile.value) formData.append('logo', logoFile.value)
     await $fetch('/api/orgs', {
       method: 'POST',
-      body: parsed.data,
-      headers: { Authorization: `Bearer ${auth.getAccessToken()}` },
+      body: formData,
+      headers: { Authorization: `Bearer ${await auth.ensureAccessToken()}` },
     })
     await router.push('/projects/create')
   }
@@ -87,6 +92,10 @@ async function onSubmit() {
             <span :class="$style.label">Slug</span>
             <input v-model="form.slug" :class="$style.input" type="text" placeholder="ma-super-entreprise" required>
             <span :class="$style.hint">Utilisé dans les URLs.</span>
+          </label>
+          <label :class="$style.field">
+            <span :class="$style.label">Logo (optionnel)</span>
+            <input :class="$style.input" type="file" accept="image/*" @change="logoFile = ($event.target as HTMLInputElement).files?.[0] ?? null">
           </label>
           <div :class="$style.actions">
             <NuxtLink to="/dashboard" :class="$style.secondary">Annuler</NuxtLink>

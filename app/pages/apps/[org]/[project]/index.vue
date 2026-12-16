@@ -149,7 +149,7 @@ async function saveChangelog() {
   try {
     await $fetch(`/api/projects/${project.value.id}/versions/${editingVersion.value.id}`, {
       method: 'PATCH',
-      headers: { Authorization: `Bearer ${auth.getAccessToken()}` },
+      headers: { Authorization: `Bearer ${await auth.ensureAccessToken()}` },
       body: { changelog: editingChangelog.value },
     })
     editingVersion.value = null

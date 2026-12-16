@@ -6,7 +6,7 @@ import { requireOrgRole } from '../../../../../auth/rbac';
 import { getDb } from '../../../../../db/index';
 import { projects, projectVersions } from '../../../../../db/schema';
 
-const Schema = z.object({ changelog: z.string().max(10000).nullable() });
+const Schema = z.object({ changelog: z.string().max(100000).nullable() });
 
 // Modifier le changelog d'une version : réservé aux ADMIN de l'organisation.
 export default defineEventHandler(async (event) => {

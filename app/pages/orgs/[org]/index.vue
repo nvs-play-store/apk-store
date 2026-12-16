@@ -30,6 +30,7 @@ interface Organisation {
   isMember?: boolean
   isCreator?: boolean
   createdByUserId?: number | null
+  hasLogo?: boolean
   admins: OrgAdmin[]
   projects: OrgProject[]
 }
@@ -53,12 +54,12 @@ useSeoMeta({
   ogUrl: () => `${siteUrl}/orgs/${orgSlug.value}`,
   ogSiteName: 'APK Store',
   ogLocale: 'fr_FR',
-  ogImage: siteUrl + '/pwa-512x512.png',
-  ogImageAlt: 'Logo APK Store',
+  ogImage: () => org.value?.hasLogo ? `${siteUrl}/api/orgs/${org.value.id}/logo` : siteUrl + '/pwa-512x512.png',
+  ogImageAlt: () => org.value ? `Logo ${org.value.name}` : 'Logo APK Store',
   twitterCard: 'summary_large_image',
   twitterTitle: seoTitle,
   twitterDescription: seoDescription,
-  twitterImage: siteUrl + '/pwa-512x512.png',
+  twitterImage: () => org.value?.hasLogo ? `${siteUrl}/api/orgs/${org.value.id}/logo` : siteUrl + '/pwa-512x512.png',
 })
 useHead({
   link: [{ rel: 'canonical', href: () => `${siteUrl}/orgs/${orgSlug.value}` }],
@@ -76,6 +77,17 @@ function isCreatorOf(item?: { isCreator?: boolean, createdByUserId?: number | nu
 
 const isOrgCreator = computed(() => isCreatorOf(org.value))
 const deletingOrg = ref(false)
+const isOrgAdmin = computed(() => !!org.value?.admins.some((a) => a.id === auth.session.value?.userId))
+async function uploadLogo(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (!file || !org.value) return
+  const formData = new FormData()
+  formData.append('logo', file)
+  try {
+    await $fetch(`/api/orgs/${org.value.id}/logo`, { method: 'PUT', body: formData, headers: { Authorization: `Bearer ${await auth.ensureAccessToken()}` } })
+    await refreshOrg()
+  } catch (e: any) { alert(e.data?.message || "Erreur lors de l'envoi du logo.") }
+}
 async function transferOrganisation() {
   if (!org.value) return
   const email = prompt("Email du nouvel utilisateur propriétaire de l'organisation :")
@@ -157,6 +169,7 @@ async function deleteProject(project: OrgProject) {
       </div>
       <div v-else :class="$style.content">
         <header :class="$style.header">
+          <img v-if="org.hasLogo" :src="`/api/orgs/${org.id}/logo`" :alt="`Logo ${org.name}`" style="width:96px;height:96px;object-fit:contain;background:transparent;border-radius:16px">
           <div :class="$style.headerMain">
             <h1 :class="$style.title">{{ org.name }}</h1>
             <p :class="$style.meta">Créée {{ formatRelativeDate(org.createdAt) }}</p>
@@ -164,6 +177,10 @@ async function deleteProject(project: OrgProject) {
           <div v-if="org.isMember" :class="$style.badge">
             Membre
           </div>
+          <label v-if="isOrgAdmin" style="background:var(--card-bg);border:1px solid var(--border-color);border-radius:8px;color:var(--primary-color);cursor:pointer;font-size:14px;font-weight:700;padding:6px 12px">
+            {{ org.hasLogo ? 'Modifier le logo' : 'Ajouter un logo' }}
+            <input type="file" accept="image/*" style="display:none" @change="uploadLogo">
+          </label>
           <button
             v-if="isOrgCreator"
             type="button"

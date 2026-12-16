@@ -67,6 +67,8 @@ export const organisations = mysqlTable('organisation', {
   name: varchar('name', { length: 255 }).notNull(),
   slug: varchar('slug', { length: 255 }).notNull(),
   createdByUserId: bigint('created_by_user_id', { mode: 'number' }).notNull(),
+  logoMimeType: varchar('logo_mime_type', { length: 127 }),
+  logoBytes: longblob('logo_bytes', { length: 16_000_000 }),
   createdAt: datetime('created_at', { mode: 'date' }).notNull().default(sql`CURRENT_TIMESTAMP`),
 }, (t) => ({
   slugUq: uniqueIndex('uq_org_slug').on(t.slug),

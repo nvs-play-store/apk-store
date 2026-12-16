@@ -29,6 +29,13 @@
       "when": 1797362259364,
       "tag": "0003_promote_owner_super_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1797400000000,
+      "tag": "0004_organisation_logo",
+      "breakpoints": true
     }
   ]
 }

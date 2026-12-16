@@ -18,7 +18,8 @@ export default defineEventHandler(async (event) => {
     name: organisations.name,
     slug: organisations.slug,
     createdByUserId: organisations.createdByUserId,
-    createdAt: organisations.createdAt
+    createdAt: organisations.createdAt,
+    logoMimeType: organisations.logoMimeType
   }).from(organisations).where(eq(organisations.slug, orgSlug)).limit(1);
   if (!org) {
     throw createError({ statusCode: 404, statusMessage: "Organisation not found" });
@@ -64,6 +65,7 @@ export default defineEventHandler(async (event) => {
   const currentUserId = auth.kind === "user" ? auth.userId : null;
   return {
     ...org,
+    hasLogo: !!org.logoMimeType,
     isCreator: currentUserId !== null && org.createdByUserId === currentUserId,
     admins,
     projects: orgProjects.map((project) => ({
