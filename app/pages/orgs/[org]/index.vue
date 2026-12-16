@@ -38,17 +38,31 @@ const { data: org, pending, error, refresh: refreshOrg } = await useFetch<Organi
   `/api/orgs/${orgSlug.value}`,
   {
     headers: { Authorization: `Bearer ${auth.getAccessToken()}` },
-    server: false,
   },
 )
 
+const siteUrl = 'https://apk-store.nicolas-choquet.fr'
+const seoTitle = computed(() => org.value ? `${org.value.name} — APK Store` : 'Organisation — APK Store')
+const seoDescription = computed(() => org.value ? `Découvrez les applications Android publiées par ${org.value.name} sur APK Store : ${org.value.projects.length} projet(s), versions et téléchargements.` : "Un store d'APKs pour les développeurs")
 useSeoMeta({
-  title: () => `APK Store | Organisation : ${org.value?.name}`,
-  ogTitle: () => `APK Store | Organisation : ${org.value?.name}`,
-  description: () => `APK Store | Organisation : ${org.value?.name}`,
-  ogDescription: () => `APK Store | Organisation : ${org.value?.name}`,
-  ogImage: '/pwa-512x512.png',
-  twitterCard: 'app',
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+  ogUrl: () => `${siteUrl}/orgs/${orgSlug.value}`,
+  ogSiteName: 'APK Store',
+  ogLocale: 'fr_FR',
+  ogImage: siteUrl + '/pwa-512x512.png',
+  ogImageAlt: 'Logo APK Store',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: siteUrl + '/pwa-512x512.png',
+})
+useHead({
+  link: [{ rel: 'canonical', href: () => `${siteUrl}/orgs/${orgSlug.value}` }],
+  meta: [{ name: 'theme-color', content: '#0f172a' }],
 })
 
 // --- Suppression (créateur uniquement, jamais pour un simple membre) ---
