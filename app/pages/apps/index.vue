@@ -2,13 +2,28 @@
 const route = useRoute()
 const router = useRouter()
 
+const siteUrl = 'https://apk-store.nicolas-choquet.fr'
+const seoTitle = 'Catalogue des applications — APK Store'
+const seoDescription = 'Découvrez les applications Android publiées sur APK Store : projets, versions, changelogs et téléchargements.'
 useSeoMeta({
-  title: 'APK Store | Catalogue des applications',
-  ogTitle: 'APK Store | Catalogue des applications',
-  description: 'Catalogue des applications',
-  ogDescription: 'Catalogue des applications',
-  ogImage: '/pwa-512x512.png',
-  twitterCard: 'app',
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+  ogUrl: siteUrl + '/apps',
+  ogSiteName: 'APK Store',
+  ogLocale: 'fr_FR',
+  ogImage: siteUrl + '/pwa-512x512.png',
+  ogImageAlt: 'Logo APK Store',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: siteUrl + '/pwa-512x512.png',
+})
+useHead({
+  link: [{ rel: 'canonical', href: siteUrl + '/apps' }],
+  meta: [{ name: 'theme-color', content: '#0f172a' }],
 })
 
 const search = ref(typeof route.query.q === 'string' ? route.query.q : '')

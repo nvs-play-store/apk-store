@@ -19,12 +19,13 @@ const { data: project, error: projectError } = await useFetch<Project>(
 )
 
 useSeoMeta({
-  title: () => `APK Store | Analytics : ${project.value?.name}`,
-  ogTitle: () => `APK Store | Analytics : ${project.value?.name}`,
-  description: () => `Analytics : ${project.value?.name}`,
-  ogDescription: () => `Analytics : ${project.value?.name}`,
-  ogImage: '/pwa-512x512.png',
-  twitterCard: 'app',
+  title: () => project.value ? `Analytics ${project.value.name} — APK Store` : 'Analytics — APK Store',
+  ogTitle: () => project.value ? `Analytics ${project.value.name} — APK Store` : 'Analytics — APK Store',
+  description: () => project.value ? `Analytics du projet ${project.value.name} sur APK Store.` : 'Analytics — APK Store',
+  ogDescription: () => project.value ? `Analytics du projet ${project.value.name} sur APK Store.` : 'Analytics — APK Store',
+  ogImage: 'https://apk-store.nicolas-choquet.fr/pwa-512x512.png',
+  robots: 'noindex, nofollow',
+  twitterCard: 'summary_large_image',
 })
 
 const selectedYear = ref(new Date().getFullYear())

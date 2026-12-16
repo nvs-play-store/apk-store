@@ -33,10 +33,28 @@ const { data, pending, error } = await useFetch<TagProjectsResponse>(
   },
 )
 
+const siteUrl = 'https://apk-store.nicolas-choquet.fr'
+const seoTitle = computed(() => data.value ? `Applications ${data.value.tag.name} — APK Store` : 'Tag — APK Store')
+const seoDescription = computed(() => data.value ? `Découvrez les applications Android marquées ${data.value.tag.name} sur APK Store : projets, versions et téléchargements.` : 'Recherche par tag sur APK Store.')
 useSeoMeta({
-  title: () => (data.value ? `APK Store | Tag : ${data.value.tag.name}` : 'APK Store | Tag'),
-  ogTitle: () => (data.value ? `APK Store | Tag : ${data.value.tag.name}` : 'APK Store | Tag'),
-  description: () => (data.value ? `Projets marqués avec le tag ${data.value.tag.name}` : 'Recherche par tag'),
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+  ogUrl: () => `${siteUrl}/tags/${slug.value}`,
+  ogSiteName: 'APK Store',
+  ogLocale: 'fr_FR',
+  ogImage: siteUrl + '/pwa-512x512.png',
+  ogImageAlt: 'Logo APK Store',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: siteUrl + '/pwa-512x512.png',
+})
+useHead({
+  link: [{ rel: 'canonical', href: () => `${siteUrl}/tags/${slug.value}` }],
+  meta: [{ name: 'theme-color', content: '#0f172a' }],
 })
 </script>
 

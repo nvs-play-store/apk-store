@@ -1,4 +1,27 @@
 <script setup lang="ts">
+const siteUrl = 'https://apk-store.nicolas-choquet.fr'
+const seoTitle = 'Contact — APK Store'
+const seoDescription = 'Contactez l’équipe APK Store pour toute question sur la publication et la distribution de vos applications Android.'
+useSeoMeta({
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+  ogUrl: siteUrl + '/contact',
+  ogSiteName: 'APK Store',
+  ogLocale: 'fr_FR',
+  ogImage: siteUrl + '/pwa-512x512.png',
+  ogImageAlt: 'Logo APK Store',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: siteUrl + '/pwa-512x512.png',
+})
+useHead({
+  link: [{ rel: 'canonical', href: siteUrl + '/contact' }],
+  meta: [{ name: 'theme-color', content: '#0f172a' }],
+})
 interface ContactSubject {
   id: number
   label: string

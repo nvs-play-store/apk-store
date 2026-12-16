@@ -1,7 +1,26 @@
 <script setup lang="ts">
+const siteUrl = 'https://apk-store.nicolas-choquet.fr'
+const seoTitle = 'Conditions Générales d’Utilisation — APK Store'
+const seoDescription = 'Conditions Générales d’Utilisation de la plateforme APK Store.'
 useSeoMeta({
-  title: 'APK Store | Conditions Générales d’Utilisation',
-  description: 'Conditions Générales d’Utilisation de la plateforme APK Store.',
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+  ogUrl: siteUrl + '/cgu',
+  ogSiteName: 'APK Store',
+  ogLocale: 'fr_FR',
+  ogImage: siteUrl + '/pwa-512x512.png',
+  ogImageAlt: 'Logo APK Store',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: siteUrl + '/pwa-512x512.png',
+})
+useHead({
+  link: [{ rel: 'canonical', href: siteUrl + '/cgu' }],
+  meta: [{ name: 'theme-color', content: '#0f172a' }],
 })
 
 const { isAuthenticated } = useAuth()

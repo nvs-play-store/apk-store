@@ -1,11 +1,26 @@
 <script setup lang="ts">
+const siteUrl = 'https://apk-store.nicolas-choquet.fr'
+const seoTitle = 'Documentation — APK Store'
+const seoDescription = 'Documentation APK Store : publier un projet, gérer les organisations, les versions et les téléchargements d’APK.'
 useSeoMeta({
-  title: 'APK Store | Documentation',
-  ogTitle: 'APK Store | Documentation',
-  description: 'Documentation',
-  ogDescription: 'Documentation',
-  ogImage: '/pwa-512x512.png',
-  twitterCard: 'app',
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+  ogUrl: siteUrl + '/docs',
+  ogSiteName: 'APK Store',
+  ogLocale: 'fr_FR',
+  ogImage: siteUrl + '/pwa-512x512.png',
+  ogImageAlt: 'Logo APK Store',
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: siteUrl + '/pwa-512x512.png',
+})
+useHead({
+  link: [{ rel: 'canonical', href: siteUrl + '/docs' }],
+  meta: [{ name: 'theme-color', content: '#0f172a' }],
 })
 </script>
 

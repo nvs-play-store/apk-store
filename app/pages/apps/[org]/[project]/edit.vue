@@ -36,12 +36,13 @@ const { data: project, error: projectError, refresh } = await useFetch<Project>(
 )
 
 useSeoMeta({
-  title: () => `APK Store | Projet : ${project.value?.name}`,
-  ogTitle: () => `APK Store | Projet : ${project.value?.name}`,
-  description: () => `Projet : ${project.value?.name}`,
-  ogDescription: () => `Projet : ${project.value?.name}`,
-  ogImage: '/pwa-512x512.png',
-  twitterCard: 'app',
+  title: () => project.value ? `Modifier ${project.value.name} — APK Store` : 'Modifier le projet — APK Store',
+  ogTitle: () => project.value ? `Modifier ${project.value.name} — APK Store` : 'Modifier le projet — APK Store',
+  description: () => project.value ? `Modification du projet ${project.value.name} sur APK Store.` : 'Modification du projet — APK Store',
+  ogDescription: () => project.value ? `Modification du projet ${project.value.name} sur APK Store.` : 'Modification du projet — APK Store',
+  ogImage: 'https://apk-store.nicolas-choquet.fr/pwa-512x512.png',
+  robots: 'noindex, nofollow',
+  twitterCard: 'summary_large_image',
 })
 
 interface MyOrganisation {
