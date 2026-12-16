@@ -22,6 +22,7 @@ interface Project {
   name: string
   slug: string
   organisationId: number
+  organisationName: string
   versions: ProjectVersion[]
 }
 
@@ -38,7 +39,7 @@ const version = computed(() => {
 })
 
 const siteUrl = 'https://apk-store.nicolas-choquet.fr'
-const seoTitle = computed(() => project.value && version.value ? `${project.value.name} v${version.value.versionName} — APK Store` : 'Version — APK Store')
+const seoTitle = computed(() => project.value && version.value ? `${project.value.name} v${version.value.versionName} par ${project.value.organisationName} - APK Store` : 'Version — APK Store')
 const seoDescription = computed(() => {
   const changelog = version.value?.changelog?.replace(/[#>*`\[\]()]/g, '').replace(/\s+/g, ' ').trim()
   if (changelog) return changelog.slice(0, 200)

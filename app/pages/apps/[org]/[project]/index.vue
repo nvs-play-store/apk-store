@@ -44,7 +44,7 @@ const { data: project, error, pending, refresh: refreshProject } = await useFetc
 )
 
 const siteUrl = 'https://apk-store.nicolas-choquet.fr'
-const seoTitle = computed(() => project.value ? `${project.value.name} — APK Store` : 'Projet — APK Store')
+const seoTitle = computed(() => project.value ? `${project.value.name} par ${project.value.organisationName} - APK Store` : 'Projet — APK Store')
 const seoDescription = computed(() => project.value?.description || (project.value ? `Téléchargez ${project.value.name} par ${project.value.organisationName} sur APK Store : versions, changelogs et APK.` : "Un store d'APKs pour les développeurs"))
 const seoImage = computed(() => project.value?.logoImageId ? `${siteUrl}/api/projects/${project.value.id}/images/${project.value.logoImageId}` : siteUrl + '/pwa-512x512.png')
 useSeoMeta({
