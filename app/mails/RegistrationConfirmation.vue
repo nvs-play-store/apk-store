@@ -6,14 +6,12 @@ export const subject = 'Bienvenue sur APK Store !'
 import { Button, Section, Text } from '@vue-email/components'
 import EmailLayout from './EmailLayout.vue'
 
-withDefaults(defineProps<{
-  email: string
-  password: string
-  mainMessage?: string
-  endMessage?: string
-}>(), {
-  mainMessage: 'vous venez de créer votre première organisation et de vous inscrire',
-})
+// Ne jamais afficher le mot de passe en clair dans un email : masqué par des *
+const props = defineProps<{ email: string; password: string; mainMessage?: string; endMessage?: string }>()
+const maskedPassword = '*'.repeat(props.password?.length ?? 0)
+const mainMessage = props.mainMessage ?? 'vous venez de créer votre première organisation et de vous inscrire'
+const email = props.email
+const endMessage = props.endMessage
 
 const textStyle = {
   fontSize: '16px',
@@ -92,7 +90,7 @@ const buttonStyle = {
         </Text>
         <Text :style="credentialItemStyle">
           <strong>Mot de passe :</strong>
-          <code :style="codeStyle">{{ password }}</code>
+          <code :style="codeStyle">{{ maskedPassword }}</code>
         </Text>
       </Section>
     </Section>

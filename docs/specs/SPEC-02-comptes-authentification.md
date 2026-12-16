@@ -6,3 +6,4 @@
 - Le front stocke la session en localStorage (`apk_store_session_v1`), rafraîchit le token avant les appels sensibles (`ensureAccessToken()`) et envoie explicitement l'en-tête `Authorization: Bearer …` sur chaque appel authentifié.
 - Mot de passe oublié / réinitialisation par code de vérification email.
 - Rate limiting sur les endpoints sensibles (inscription, connexion, contact).
+- Les emails ne contiennent **jamais le mot de passe en clair** : dans le mail de bienvenue, il est masqué par des `*` (un par caractère).
